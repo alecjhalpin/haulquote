@@ -44,6 +44,8 @@ appId: com.alecjhalpin.haulworth
 - scrollUntilVisible: { element: "Save the numbers" }
 - tapOn: "Save the numbers"
 - assertVisible: "What it really made"
+# The typed ticket replaced the guess instead of being added to the end of it.
+- assertVisible: "\\$8[45]"
 - waitForAnimationToEnd
 - takeScreenshot: 7-made
 - tapOn: { text: "Back|Jobs", optional: true }

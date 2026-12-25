@@ -62,11 +62,12 @@ export function PriceSign({
             {editing !== null ? (
               <TextInput
                 autoFocus
-                selectTextOnFocus
                 accessibilityLabel="Type a price"
                 keyboardType="number-pad"
                 returnKeyType="done"
                 value={editing}
+                placeholder={money(est.price)}
+                placeholderTextColor={`${ink}99`}
                 maxFontSizeMultiplier={1}
                 onChangeText={(v) => {
                   const clean = v.replace(/\D/g, '').slice(0, 6);
@@ -83,7 +84,8 @@ export function PriceSign({
                 accessibilityRole="button"
                 accessibilityLabel={`Price ${money(est.price)}`}
                 accessibilityHint="Lets you type your own price"
-                onPress={() => setEditing(String(Math.round(est.price)))}
+                // Starts blank so typing replaces the price. iOS won't select the old one in a box that opens focused.
+                onPress={() => setEditing('')}
                 style={styles.priceBox}
               >
                 <T color={ink} style={styles.price} maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit testID="price">
