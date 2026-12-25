@@ -60,14 +60,17 @@ export type IconName = keyof typeof ICONS;
 export function Icon({ name, size = 20, color }: { name: IconName; size?: number; color?: string }) {
   const t = useTheme();
   const i = ICONS[name];
+  // iOS gives symbols spoken names of their own, so a button would read "Add, Add a couch".
   return (
-    <SymbolView
-      name={{ ios: i.ios, android: i.web, web: i.web } as SymbolViewProps['name']}
-      size={size}
-      tintColor={color ?? t.ink}
-      weight="semibold"
-      style={{ width: size, height: size }}
-    />
+    <View aria-hidden>
+      <SymbolView
+        name={{ ios: i.ios, android: i.web, web: i.web } as SymbolViewProps['name']}
+        size={size}
+        tintColor={color ?? t.ink}
+        weight="semibold"
+        style={{ width: size, height: size }}
+      />
+    </View>
   );
 }
 

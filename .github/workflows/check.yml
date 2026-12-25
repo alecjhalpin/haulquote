@@ -38,9 +38,49 @@ jobs:
         if: always()
         with: { name: browser-screens, path: screen-results, if-no-files-found: ignore }
 
-  iphone:
+  # Compiles the app. Skipped when nothing native changed since the last time.
+  native:
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: app
+        with:
+          path: simulator/Haulworth.app
+          key: &app-key simulator-${{ hashFiles('package-lock.json', 'app.json', 'assets/**') }}
+          lookup-only: true
+      - uses: actions/setup-node@v4
+        if: steps.app.outputs.cache-hit != 'true'
+        with: { node-version: 22, cache: npm }
+      - name: Build for the simulator
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          set -eo pipefail
+          npm ci
+          npx expo prebuild -p ios --no-install
+          (cd ios && pod install)
+          xcodebuild -workspace ios/Haulworth.xcworkspace -scheme Haulworth -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build > xcodebuild.log 2>&1 \
+            || { grep -E "error:|BUILD" xcodebuild.log; exit 1; }
+          mkdir simulator
+          cp -R build/Build/Products/Release-iphonesimulator/Haulworth.app simulator/
+      - uses: actions/cache/save@v4
+        if: steps.app.outputs.cache-hit != 'true'
+        with: { path: simulator/Haulworth.app, key: *app-key }
+
+  # Puts today's code in the compiled app, then taps through it.
+  iphone:
+    needs: native
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17 Pro Max, iPhone 17 Pro]
     env:
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_DEMO: '1'
@@ -48,24 +88,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
+      - uses: actions/cache/restore@v4
+        with: { path: simulator/Haulworth.app, key: *app-key, fail-on-cache-miss: true }
       - run: npm ci
-      - run: npx expo prebuild -p ios --no-install
-      - run: pod install
-        working-directory: ios
-      - name: Build for the simulator
-        run: |
-          set -o pipefail
-          xcodebuild -workspace ios/Haulworth.xcworkspace -scheme Haulworth -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build | tee xcodebuild.log | grep -E "error:|warning: .*Haulworth/|BUILD" || true
-          test -d build/Build/Products/Release-iphonesimulator/Haulworth.app
-      - name: Drive the app on an iPhone simulator
-        run: bash tests/ios/run.sh build/Build/Products/Release-iphonesimulator/Haulworth.app iphone-results
+      - run: bash tests/ios/bundle.sh simulator/Haulworth.app
+      - run: bash tests/ios/run.sh simulator/Haulworth.app iphone-results "${{ matrix.device }}"
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: iphone-screens
-          path: |
-            iphone-results
-            xcodebuild.log
-          if-no-files-found: ignore
+        with: { name: 'screens ${{ matrix.device }}', path: iphone-results, if-no-files-found: ignore }
