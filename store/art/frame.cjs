@@ -1,5 +1,6 @@
 // Frames raw screens as App Store pictures.
-// Usage: node store/art/frame.cjs <raw dir> [--native]   (--native: simulator captures, status bar already there)
+// Usage: node store/art/frame.cjs <capture.cjs output>
+//        node store/art/frame.cjs <iphone-screens from the Check workflow> --native
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -20,6 +21,9 @@ const SHOTS = [
   ['job', 'Quote, invoice and receipt from one job', GREEN],
 ];
 const SIZES = { max: [440, 956], pro: [402, 874] };
+const PHONE = { max: 'iPhone17ProMax', pro: 'iPhone17Pro' };
+const shot = (size, name) =>
+  fs.readFileSync(path.join(raw, native ? `${PHONE[size]}/debug/store/takeScreenshot/${name}.png` : `${size}-${name}.png`)).toString('base64');
 const font = (w) => fs.readFileSync(path.join(root, `docs/fonts/overpass-${w}.ttf`)).toString('base64');
 const status = (w) => `<div style="height:62px;display:flex;justify-content:space-between;align-items:center;padding:8px 34px 0 50px;font:600 17px -apple-system,Inter,sans-serif;color:#14201b">
   <span>9:41</span><svg width="76" height="14" viewBox="0 0 76 14" fill="#14201b"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/>
@@ -30,7 +34,7 @@ const status = (w) => `<div style="height:62px;display:flex;justify-content:spac
   for (const [size, [w, h]] of Object.entries(SIZES)) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 3 });
     for (const [i, [name, words, [face, ink]]] of SHOTS.entries()) {
-      const img = fs.readFileSync(path.join(raw, `${size}-${name}.png`)).toString('base64');
+      const img = shot(size, name);
       const k = w / 440;
       await p.setContent(`<style>
         @font-face{font-family:O;src:url(data:font/ttf;base64,${font('extrabold')})}
@@ -51,9 +55,11 @@ const status = (w) => `<div style="height:62px;display:flex;justify-content:spac
     await p.close();
   }
   // The picture App Review wants with each subscription: the paywall, plain, at full phone size.
-  const p = await b.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
-  const pay = fs.readFileSync(path.join(raw, 'pro-paywall.png')).toString('base64');
-  await p.setContent(`<body style="margin:0;background:#EBEFED">${native ? '' : status(402)}<img style="display:block;width:100%" src="data:image/png;base64,${pay}">`);
-  await p.screenshot({ path: path.join(root, 'store/paywall.png') });
+  // A simulator can't load prices, so this one always comes from capture.cjs.
+  if (!native) {
+    const p = await b.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
+    await p.setContent(`<body style="margin:0;background:#EBEFED">${status(402)}<img style="display:block;width:100%" src="data:image/png;base64,${shot('pro', 'paywall')}">`);
+    await p.screenshot({ path: path.join(root, 'store/paywall.png') });
+  }
   await b.close();
 })();

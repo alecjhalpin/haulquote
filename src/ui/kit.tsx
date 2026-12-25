@@ -301,6 +301,7 @@ export function Field({
       <T v="smallStrong">{label}</T>
       <TextInput
         accessibilityLabel={label}
+        testID={`field-${label}`}
         placeholderTextColor={t.muted}
         maxFontSizeMultiplier={1.5}
         multiline={multiline}
@@ -348,10 +349,13 @@ export function NumberField({
         {prefix ? <T color={t.muted}>{prefix}</T> : null}
         <TextInput
           accessibilityLabel={label}
+          testID={`field-${label}`}
           value={text}
           selectTextOnFocus
           maxFontSizeMultiplier={1.5}
           keyboardType={decimals ? 'decimal-pad' : 'number-pad'}
+          // Without this, iPhone number pads have no way to close.
+          returnKeyType="done"
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
           onChangeText={(raw) => {

@@ -1,0 +1,52 @@
+# One job from first tap to paid, with a restart in the middle.
+appId: com.alecjhalpin.haulworth
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: "Drag up to fill the truck", timeout: 60000 }
+- swipe: { start: "150,255", end: "150,180", duration: 800 }
+- assertVisible: "You keep"
+- tapOn: "Save quote"
+- tapOn: { id: "field-Name" }
+- inputText: "Riley Quinn"
+- pressKey: Enter
+- tapOn: { id: "field-Phone" }
+- inputText: "5550100123"
+- takeScreenshot: 1-customer
+- tapOn: "Done"
+- scrollUntilVisible: { element: "Save quote for.*" }
+- tapOn: "Save quote for.*"
+- assertVisible: "What you should make"
+- waitForAnimationToEnd
+- takeScreenshot: 2-job
+- tapOn: "Get a signature"
+- waitForAnimationToEnd
+- swipe: { start: "80,440", end: "120,530", duration: 400 }
+- swipe: { start: "120,530", end: "300,450", duration: 400 }
+- tapOn: "Accept .*"
+- waitForAnimationToEnd
+- takeScreenshot: 3-signed
+- scrollUntilVisible: { element: "Send PDF.*", direction: UP }
+- tapOn: "Send PDF.*"
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: 4-share
+# Saved work has to survive a restart.
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: "Drag up to fill the truck", timeout: 60000 }
+- tapOn: "Jobs"
+- waitForAnimationToEnd
+- takeScreenshot: 5-jobs
+- tapOn: "Riley Quinn.*"
+- tapOn: "Finish the job"
+- tapOn: { id: "field-Dump ticket" }
+- inputText: "84.50"
+- takeScreenshot: 6-finish
+- tapOn: "Done"
+- scrollUntilVisible: { element: "Save the numbers" }
+- tapOn: "Save the numbers"
+- assertVisible: "What it really made"
+- waitForAnimationToEnd
+- takeScreenshot: 7-made
+- tapOn: { text: "Back|Jobs", optional: true }
+- tapOn: { text: "Setup", optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: 8-setup

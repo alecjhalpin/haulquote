@@ -43,7 +43,7 @@ export default function SaveScreen() {
     <Page>
       <Section>
         <Field label="Name" value={c.name} onChangeText={(name) => edit({ name })} autoComplete="off" textContentType="none" autoCapitalize="words" />
-        <Field label="Phone" value={c.phone} onChangeText={(phone) => edit({ phone })} onBlur={() => edit({ phone: formatPhone(c.phone) })} keyboardType="phone-pad" autoComplete="off" />
+        <Field label="Phone" value={c.phone} onChangeText={(phone) => edit({ phone })} onBlur={() => edit({ phone: formatPhone(c.phone) })} keyboardType="phone-pad" returnKeyType="done" autoComplete="off" />
         <Field label="Pickup address" value={c.address} onChangeText={(address) => edit({ address })} autoCapitalize="words" autoComplete="off" />
         <Field label="Email" value={c.email} onChangeText={(email) => edit({ email })} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="off" />
       </Section>

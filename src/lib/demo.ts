@@ -56,7 +56,7 @@ function seed() {
   add('Dana Reed', '512 Willow St', 0, 'quoted', { piles: [{ material: 'household', yards: 5 }], items: { sofa: 1, mattress: 2, fridge: 1 }, adders: { stairs: 1 } });
   for (const j of Object.values(jobs)) db.set(`job:${j.id}`, JSON.stringify(j));
   const settings = {
-    ...useStore.getState().settings, onboarded: true, nextNumber: number + 1, pro: true, quotesUsed: number,
+    ...useStore.getState().settings, onboarded: true, nextNumber: number + 1, pro: true, quotesUsed: 1,
     business: { ...useStore.getState().settings.business, name: 'Northside Hauling', phone: '(555) 010-0142' },
   };
   db.set('settings', JSON.stringify(settings));

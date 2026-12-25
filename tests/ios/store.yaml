@@ -1,0 +1,62 @@
+# Takes the pictures store/art/frame.cjs turns into App Store screenshots.
+appId: com.alecjhalpin.haulworth
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: "Drag up to fill the truck", timeout: 60000 }
+- tapOn: { point: "150,212" }
+- tapOn: "Add a couch.*"
+- tapOn: "Add Sofa"
+- tapOn: "Add Mattress"
+- scrollUntilVisible: { element: "Add Refrigerator", centerElement: true }
+- tapOn: "Add Refrigerator"
+- tapOn: "Done, 3 items"
+- waitForAnimationToEnd
+- takeScreenshot: quote
+# Talked down too far.
+- tapOn: "Price .*"
+- inputText: "150"
+- takeScreenshot: typing
+- tapOn: "Done"
+- assertVisible: "You lose"
+- waitForAnimationToEnd
+- takeScreenshot: loss
+# A third full of concrete is already too heavy.
+- tapOn: "Clear"
+- repeat:
+    times: 5
+    while: { notVisible: "Concrete" }
+    commands:
+      - swipe: { start: "340,548", end: "120,548", duration: 500 }
+- tapOn: "Concrete"
+- tapOn: { point: "150,206" }
+- assertVisible: "Over the load line.*"
+- waitForAnimationToEnd
+- takeScreenshot: heavy
+- tapOn: "Clear"
+- tapOn: "Money"
+- assertVisible: "You kept"
+- waitForAnimationToEnd
+- takeScreenshot: money
+- tapOn: "Jobs"
+- tapOn: "Dana Reed.*"
+- assertVisible: "What you should make"
+- waitForAnimationToEnd
+- takeScreenshot: job
+- tapOn: "Get a signature"
+- assertVisible: "Sign here to accept"
+- waitForAnimationToEnd
+- swipe: { start: "70,450", end: "66,522", duration: 150 }
+- swipe: { start: "64,452", end: "106,480", duration: 150 }
+- swipe: { start: "106,480", end: "66,522", duration: 150 }
+- swipe: { start: "142,488", end: "120,506", duration: 150 }
+- swipe: { start: "120,506", end: "144,521", duration: 150 }
+- swipe: { start: "144,486", end: "146,522", duration: 150 }
+- swipe: { start: "164,488", end: "163,522", duration: 150 }
+- swipe: { start: "164,496", end: "186,488", duration: 150 }
+- swipe: { start: "186,488", end: "188,522", duration: 150 }
+- swipe: { start: "228,488", end: "206,506", duration: 150 }
+- swipe: { start: "206,506", end: "230,521", duration: 150 }
+- swipe: { start: "230,486", end: "232,520", duration: 150 }
+- swipe: { start: "232,520", end: "345,480", duration: 200 }
+- waitForAnimationToEnd
+- takeScreenshot: sign

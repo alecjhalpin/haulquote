@@ -76,7 +76,8 @@ export default function RootLayout() {
           <Stack.Screen name="save" options={{ ...modal, title: 'Customer' }} />
           <Stack.Screen name="paywall" options={{ ...modal, title: '' }} />
           <Stack.Screen name="job/[id]" options={{ title: '' }} />
-          <Stack.Screen name="job/sign" options={{ ...modal, title: 'Customer signature', gestureEnabled: false }} />
+          {/* Full screen, because a sheet follows a finger that's drawing downward. */}
+          <Stack.Screen name="job/sign" options={{ ...modal, presentation: 'fullScreenModal', title: 'Customer signature', gestureEnabled: false }} />
           <Stack.Screen name="job/close" options={{ ...modal, title: 'Finish the job' }} />
           <Stack.Screen name="setup/business" options={{ title: 'Your business' }} />
           <Stack.Screen name="setup/prices" options={{ title: 'What you charge' }} />
