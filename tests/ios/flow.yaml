@@ -1,0 +1,52 @@
+appId: com.alecjhalpin.haulworth
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Drag up to fill the truck"
+    timeout: 60000
+- takeScreenshot: 00-empty
+# Fill the bed with household junk, then add a couch.
+- tapOn: { point: "35%,21%" }
+- assertVisible: "You keep"
+- tapOn: "Add a couch.*"
+- tapOn: "Add Sofa"
+- takeScreenshot: 01-items
+- tapOn: "Done, 1 item"
+- waitForAnimationToEnd
+- takeScreenshot: 02-quote
+- tapOn: "Save quote"
+- tapOn: "Name"
+- inputText: "Riley Quinn"
+- takeScreenshot: 03-save
+- hideKeyboard
+- scrollUntilVisible: { element: "Save quote for.*" }
+- tapOn: "Save quote for.*"
+- assertVisible: "What you should make"
+- waitForAnimationToEnd
+- takeScreenshot: 04-job
+- tapOn: "Get a signature"
+- waitForAnimationToEnd
+- swipe: { start: "25%,52%", end: "70%,48%", duration: 600 }
+- takeScreenshot: 05-sign
+- tapOn: "Close"
+- tapOn: "Send PDF quote"
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: 06-share
+- stopApp
+- launchApp
+# Saved work has to survive a restart.
+- tapOn: "Jobs"
+- assertVisible: "Riley Quinn.*"
+- takeScreenshot: 07-jobs
+- tapOn: "Money"
+- assertVisible: "You kept"
+- takeScreenshot: 08-money
+- tapOn: "Setup"
+- assertVisible: "How you price"
+- takeScreenshot: 09-setup
+- tapOn: "Quote"
+- tapOn: { point: "35%,21%" }
+- swipe: { start: "85%,54%", end: "10%,54%" }
+- swipe: { start: "85%,54%", end: "10%,54%" }
+- takeScreenshot: 10-materials

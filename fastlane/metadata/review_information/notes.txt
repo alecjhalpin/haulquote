@@ -1,0 +1,11 @@
+Haulworth helps junk removal and hauling businesses price a job on site. No account or login is needed and the app works offline.
+
+To try it:
+1. Answer the three setup questions. The defaults work, so you can tap Next, Next, Start quoting.
+2. On the Quote tab, drag up inside the truck, or tap Concrete and drag to see the weight limit line appear.
+3. Tap Save quote, then Save. From the job you can text the price, send a PDF, or collect a signature.
+4. Tap Finish the job, enter the numbers, then see the Money tab.
+
+In-app purchase: Setup, then Get Haulworth Pro. It also appears when saving a sixth quote. Products: haulworth_pro_monthly and haulworth_pro_yearly. Restore purchase is on the same screen.
+
+The camera and photo picker are used only to attach job photos to a quote. The app has no server and collects no data.

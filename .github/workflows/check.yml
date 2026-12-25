@@ -1,0 +1,71 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Release code must not contain sample jobs
+        run: |
+          npx expo export -p ios --output-dir dist-ios
+          ! grep -rq "Northside Hauling" dist-ios
+      - run: npx expo export -p web --output-dir dist-web --clear
+        env: { EXPO_PUBLIC_DEMO: '1' }
+      - name: Drive every screen in a browser
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node tests/screens/run.cjs dist-web screen-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: browser-screens, path: screen-results, if-no-files-found: ignore }
+
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_DEMO: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx expo prebuild -p ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Haulworth.xcworkspace -scheme Haulworth -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build | tee xcodebuild.log | grep -E "error:|warning: .*Haulworth/|BUILD" || true
+          test -d build/Build/Products/Release-iphonesimulator/Haulworth.app
+      - name: Drive the app on an iPhone simulator
+        run: bash tests/ios/run.sh build/Build/Products/Release-iphonesimulator/Haulworth.app iphone-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screens
+          path: |
+            iphone-results
+            xcodebuild.log
+          if-no-files-found: ignore

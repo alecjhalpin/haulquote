@@ -1,0 +1,64 @@
+name: Release to TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      listing:
+        description: Also upload the App Store text and screenshots
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency: release
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Check that the four secrets are set
+        run: |
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            [ -n "${!name}" ] || { echo "::error::Add the $name secret first. LAUNCH.md says where each one comes from."; missing=1; }
+          done
+          [ -z "$missing" ]
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - run: npx expo prebuild -p ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Number this build
+        run: /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" ios/Haulworth/Info.plist
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Haulworth.xcworkspace -scheme Haulworth -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Haulworth.xcarchive \
+            CODE_SIGNING_ALLOWED=NO archive | tee xcodebuild.log | grep -E "error:|ARCHIVE" || true
+          test -d build/Haulworth.xcarchive/Products/Applications/Haulworth.app
+          ! grep -rq "Northside Hauling" build/Haulworth.xcarchive/Products
+      - name: Sign with Apple and upload
+        run: |
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")
+          sed "s/TEAM_ID/$APPLE_TEAM_ID/" store/ExportOptions.plist > build/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath build/Haulworth.xcarchive -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export -allowProvisioningUpdates -authenticationKeyPath "$key" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Upload the listing
+        if: inputs.listing
+        run: |
+          command -v fastlane >/dev/null || gem install fastlane --no-document
+          fastlane ios listing
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: xcodebuild-log, path: xcodebuild.log, if-no-files-found: ignore }
