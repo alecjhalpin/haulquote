@@ -6,6 +6,10 @@ on:
         description: Also upload the App Store text and screenshots
         type: boolean
         default: true
+      practice:
+        description: Practice run. Build it but send nothing to Apple
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: release
@@ -22,6 +26,7 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - name: Check that the four secrets are set
+        if: ${{ !inputs.practice }}
         run: |
           for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
             [ -n "${!name}" ] || { echo "::error::Add the $name secret first. LAUNCH.md says where each one comes from."; missing=1; }
@@ -39,13 +44,16 @@ jobs:
         run: /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" ios/Haulworth/Info.plist
       - name: Archive
         run: |
-          set -o pipefail
           xcodebuild -workspace ios/Haulworth.xcworkspace -scheme Haulworth -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Haulworth.xcarchive \
-            CODE_SIGNING_ALLOWED=NO archive | tee xcodebuild.log | grep -E "error:|ARCHIVE" || true
-          test -d build/Haulworth.xcarchive/Products/Applications/Haulworth.app
+            CODE_SIGNING_ALLOWED=NO archive > xcodebuild.log 2>&1 || { grep -E "error:|ARCHIVE" xcodebuild.log; exit 1; }
+          app=build/Haulworth.xcarchive/Products/Applications/Haulworth.app
+          plutil -p "$app/Info.plist" | grep -E "CFBundle(Identifier|Version|ShortVersionString)|DTSDKName|MinimumOSVersion|UsageDescription|NonExempt"
+          test -s "$app/main.jsbundle" -a -s "$app/PrivacyInfo.xcprivacy"
+          du -sh "$app"
           ! grep -rq "Northside Hauling" build/Haulworth.xcarchive/Products
       - name: Sign with Apple and upload
+        if: ${{ !inputs.practice }}
         run: |
           key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           trap 'rm -f "$key"' EXIT
@@ -55,7 +63,7 @@ jobs:
             -exportPath build/export -allowProvisioningUpdates -authenticationKeyPath "$key" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
       - name: Upload the listing
-        if: inputs.listing
+        if: ${{ inputs.listing && !inputs.practice }}
         run: |
           command -v fastlane >/dev/null || gem install fastlane --no-document
           fastlane ios listing

@@ -2,6 +2,7 @@ name: Check
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'fastlane/**', 'store/**', '.github/workflows/release.yml']
   pull_request:
   workflow_dispatch:
 permissions:
