@@ -39,11 +39,11 @@ const status = (w) => `<div style="height:62px;display:flex;justify-content:spac
       await p.setContent(`<style>
         @font-face{font-family:O;src:url(data:font/ttf;base64,${font('extrabold')})}
         *{box-sizing:border-box;margin:0} body{width:${w}px;height:${h}px;background:#26322D;overflow:hidden;position:relative;display:flow-root}
-        .sign{margin:${26 * k}px ${20 * k}px 0;background:${face};border-radius:22px;padding:6px;height:${166 * k}px}
+        .sign{margin:${26 * k}px ${20 * k}px 0;background:${face};border-radius:22px;padding:6px;height:${178 * k}px}
         .in{border:3.500px solid ${ink};border-radius:17px;height:100%;display:flex;align-items:center;justify-content:center;padding:8px 18px 2px}
         h1{font:400 ${36 * k}px/1.14 O;letter-spacing:-.02em;color:${ink};text-align:center;text-wrap:balance}
-        .post{position:absolute;top:${188 * k}px;width:${12 * k}px;height:40px;background:#8B9791}
-        .phone{position:absolute;left:${30 * k}px;right:${30 * k}px;top:${218 * k}px;border-radius:${46 * k}px;overflow:hidden;background:#EBEFED;border:${7 * k}px solid #0A0F0D}
+        .post{position:absolute;top:${200 * k}px;width:${12 * k}px;height:40px;background:#8B9791}
+        .phone{position:absolute;left:${30 * k}px;right:${30 * k}px;top:${231 * k}px;border-radius:${46 * k}px;overflow:hidden;background:#EBEFED;border:${7 * k}px solid #0A0F0D}
         .scale{width:${w}px;transform-origin:0 0;transform:scale(${(w - 74 * k) / w})} img{display:block;width:100%}
       </style><div class="post" style="left:${92 * k}px"></div><div class="post" style="right:${92 * k}px"></div>
       <div class="sign"><div class="in"><h1>${words}</h1></div></div>

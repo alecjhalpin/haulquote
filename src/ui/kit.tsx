@@ -336,12 +336,10 @@ export function NumberField({
 }) {
   const t = useTheme();
   const show = (n: number) => String(Math.round(n * 10 ** decimals) / 10 ** decimals);
-  const [text, setText] = useState(show(value));
+  // The box itself only ever holds what's being typed. The saved number is its placeholder, so there's
+  // no old text to clear or select first, and a fast typist can't lose a digit.
+  const [text, setText] = useState('');
   const [focus, setFocus] = useState(false);
-  useEffect(() => {
-    if (!focus) setText(show(value));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, focus]);
   return (
     <View style={[{ gap: 6 }, style]}>
       <T v="smallStrong">{label}</T>
@@ -351,13 +349,17 @@ export function NumberField({
           accessibilityLabel={label}
           testID={`field-${label}`}
           value={text}
-          selectTextOnFocus
+          placeholder={show(value)}
+          placeholderTextColor={focus ? t.muted : t.ink}
           maxFontSizeMultiplier={1.5}
           keyboardType={decimals ? 'decimal-pad' : 'number-pad'}
           // Without this, iPhone number pads have no way to close.
           returnKeyType="done"
           onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
+          onBlur={() => {
+            setFocus(false);
+            setText('');
+          }}
           onChangeText={(raw) => {
             const clean = raw.replace(',', '.').replace(decimals ? /[^0-9.]/g : /[^0-9]/g, '').replace(/(\..*)\./g, '$1');
             setText(clean);

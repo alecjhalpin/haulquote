@@ -67,7 +67,8 @@ That key controls your Apple developer account. Only paste it into the secret bo
 
 ## 6. Build it and try it
 
-1. **Actions → Release to TestFlight → Run workflow.** Leave the listing box ticked and it also fills in the description, keywords and pictures.
+1. **Actions → Release to TestFlight → Run workflow.** Leave the listing box ticked and it also fills in the description, keywords and pictures. Leave the practice box empty. That one builds the app without sending it to Apple.
+   If it waits a long time or gets cancelled before it starts, GitHub is short on Macs. Run it again.
 2. Apple emails you when the build is ready. In App Store Connect, open **TestFlight** and add yourself as an internal tester. Install TestFlight on your iPhone and open Haulworth.
 3. Before you submit, check these on the phone:
    - Price a real job, then send yourself the text and the PDF.

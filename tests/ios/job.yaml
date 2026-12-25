@@ -7,15 +7,18 @@ appId: com.alecjhalpin.haulworth
 - assertVisible: "You keep"
 - tapOn: "Save quote"
 - tapOn: { id: "field-Name" }
+- waitForAnimationToEnd # typing before the keyboard is up loses letters
 - inputText: "Riley Quinn"
 - pressKey: Enter
 - tapOn: { id: "field-Phone" }
+- waitForAnimationToEnd
 - inputText: "5550100123"
 - takeScreenshot: 1-customer
 - tapOn: "Done"
 - scrollUntilVisible: { element: "Save quote for.*" }
 - tapOn: "Save quote for.*"
 - assertVisible: "What you should make"
+- assertVisible: "\\(555\\) 010-0123"
 - waitForAnimationToEnd
 - takeScreenshot: 2-job
 - tapOn: "Get a signature"
@@ -38,13 +41,14 @@ appId: com.alecjhalpin.haulworth
 - tapOn: "Riley Quinn.*"
 - tapOn: "Finish the job"
 - tapOn: { id: "field-Dump ticket" }
+- waitForAnimationToEnd
 - inputText: "84.50"
 - takeScreenshot: 6-finish
 - tapOn: "Done"
 - scrollUntilVisible: { element: "Save the numbers" }
 - tapOn: "Save the numbers"
 - assertVisible: "What it really made"
-# The typed ticket replaced the guess instead of being added to the end of it.
+# The typed ticket replaced the guess, whole.
 - assertVisible: "\\$8[45]"
 - waitForAnimationToEnd
 - takeScreenshot: 7-made

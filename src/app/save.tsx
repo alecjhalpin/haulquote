@@ -21,7 +21,7 @@ export default function SaveScreen() {
   const [c, setC] = useState<Customer>(job?.customer ?? { name: '', phone: '', email: '', address: '' });
   const [notes, setNotes] = useState(job?.notes ?? '');
   const [photos, setPhotos] = useState<string[]>(job?.photos ?? []);
-  const edit = (patch: Partial<Customer>) => setC({ ...c, ...patch });
+  const edit = (patch: Partial<Customer>) => setC((was) => ({ ...was, ...patch }));
   const price = job ? null : estimate(load, activeTruck(settings), settings.rates).price;
   const left = freeLeft(settings);
 
@@ -43,7 +43,7 @@ export default function SaveScreen() {
     <Page>
       <Section>
         <Field label="Name" value={c.name} onChangeText={(name) => edit({ name })} autoComplete="off" textContentType="none" autoCapitalize="words" />
-        <Field label="Phone" value={c.phone} onChangeText={(phone) => edit({ phone })} onBlur={() => edit({ phone: formatPhone(c.phone) })} keyboardType="phone-pad" returnKeyType="done" autoComplete="off" />
+        <Field label="Phone" value={c.phone} onChangeText={(phone) => edit({ phone })} onBlur={() => setC((was) => ({ ...was, phone: formatPhone(was.phone) }))} keyboardType="phone-pad" returnKeyType="done" autoComplete="off" />
         <Field label="Pickup address" value={c.address} onChangeText={(address) => edit({ address })} autoCapitalize="words" autoComplete="off" />
         <Field label="Email" value={c.email} onChangeText={(email) => edit({ email })} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="off" />
       </Section>
