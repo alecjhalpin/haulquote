@@ -340,6 +340,8 @@ export function NumberField({
   // no old text to clear or select first, and a fast typist can't lose a digit.
   const [text, setText] = useState('');
   const [focus, setFocus] = useState(false);
+  const clear = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(clear.current), []);
   return (
     <View style={[{ gap: 6 }, style]}>
       <T v="smallStrong">{label}</T>
@@ -355,10 +357,14 @@ export function NumberField({
           keyboardType={decimals ? 'decimal-pad' : 'number-pad'}
           // Without this, iPhone number pads have no way to close.
           returnKeyType="done"
-          onFocus={() => setFocus(true)}
+          onFocus={() => {
+            clearTimeout(clear.current);
+            setFocus(true);
+          }}
           onBlur={() => {
             setFocus(false);
-            setText('');
+            // When iOS restarts its keyboard, the box loses focus for a moment in the middle of a number.
+            clear.current = setTimeout(() => setText(''), 500);
           }}
           onChangeText={(raw) => {
             const clean = raw.replace(',', '.').replace(decimals ? /[^0-9.]/g : /[^0-9]/g, '').replace(/(\..*)\./g, '$1');

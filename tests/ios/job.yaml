@@ -13,6 +13,7 @@ appId: com.alecjhalpin.haulworth
 - tapOn: { id: "field-Phone" }
 - waitForAnimationToEnd
 - inputText: "5550100123"
+- assertVisible: "5550100123|\\(555\\) 010-0123" # in the box, before it is saved
 - takeScreenshot: 1-customer
 - tapOn: "Done"
 - scrollUntilVisible: { element: "Save quote for.*" }
@@ -43,6 +44,7 @@ appId: com.alecjhalpin.haulworth
 - tapOn: { id: "field-Dump ticket" }
 - waitForAnimationToEnd
 - inputText: "84.50"
+- assertVisible: "84.50"
 - takeScreenshot: 6-finish
 - tapOn: "Done"
 - scrollUntilVisible: { element: "Save the numbers" }

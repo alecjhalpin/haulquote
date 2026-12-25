@@ -52,6 +52,27 @@ fs.mkdirSync(out, { recursive: true });
   };
 
   const flows = {
+    // A stalled iPhone hands over typing, a closing keyboard and the tap on Save all at once, with no redraw between them.
+    async 'typing survives a stalled phone'() {
+      const u = await phone();
+      await start(u);
+      await u.bed(0.5);
+      await u.tap('Save quote');
+      await u.fill('Name', 'Riley Quinn');
+      await u.page.evaluate(() => {
+        const props = (el) => el[Object.keys(el).find((k) => k.startsWith('__reactProps'))];
+        const event = (target) => ({ target, currentTarget: target, nativeEvent: {}, altKey: false, stopPropagation() {}, preventDefault() {}, isPropagationStopped: () => false });
+        const box = [...document.querySelectorAll('[data-testid="field-Phone"]')].at(-1);
+        const save = [...document.querySelectorAll('button')].filter((b) => b.textContent.startsWith('Save quote for')).at(-1);
+        const { onChange, onBlur } = props(box);
+        const { onClick } = props(save);
+        for (let i = 1; i <= 10; i++) onChange(event({ value: '5550100123'.slice(0, i) }));
+        onBlur(event(box));
+        onClick(event(save));
+      });
+      await u.see('What you should make');
+      await u.see('(555) 010-0123');
+    },
     async 'a whole job, from first launch to paid'() {
       const u = await phone();
       await start(u);

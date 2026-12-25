@@ -20,18 +20,17 @@ export function TruckPresets({ value, onPick }: { value: Truck; onPick: (t: Truc
   );
 }
 
-export function TruckFields({ value, onChange }: { value: Truck; onChange: (t: Truck) => void }) {
+export function TruckFields({ value, onChange }: { value: Truck; onChange: (patch: Partial<Truck>) => void }) {
   const t = useTheme();
-  const put = (patch: Partial<Truck>) => onChange({ ...value, ...patch });
   return (
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <NumberField style={{ flex: 1 }} label="Length" suffix="ft" decimals={2} value={value.length} onChange={(length) => put({ length })} />
-        <NumberField style={{ flex: 1 }} label="Width" suffix="ft" decimals={2} value={value.width} onChange={(width) => put({ width })} />
-        <NumberField style={{ flex: 1 }} label="Height" suffix="ft" decimals={2} value={value.height} onChange={(height) => put({ height })} />
+        <NumberField style={{ flex: 1 }} label="Length" suffix="ft" decimals={2} value={value.length} onChange={(length) => onChange({ length })} />
+        <NumberField style={{ flex: 1 }} label="Width" suffix="ft" decimals={2} value={value.width} onChange={(width) => onChange({ width })} />
+        <NumberField style={{ flex: 1 }} label="Height" suffix="ft" decimals={2} value={value.height} onChange={(height) => onChange({ height })} />
       </View>
       <T v="small" color={t.muted}>Inside the bed, up to where you'd stop stacking. That's {yards(capacityYards(value))}.</T>
-      <NumberField label="Most it can carry" suffix="lb" value={value.payloadLbs} onChange={(payloadLbs) => put({ payloadLbs })}
+      <NumberField label="Most it can carry" suffix="lb" value={value.payloadLbs} onChange={(payloadLbs) => onChange({ payloadLbs })}
         hint="Check the sticker: the GVWR minus what the truck or trailer weighs empty." />
     </View>
   );

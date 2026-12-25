@@ -28,7 +28,7 @@ export default function Welcome() {
       form: (
         <>
           <TruckPresets value={truck} onPick={saveTruck} />
-          <TruckFields value={truck} onChange={saveTruck} />
+          <TruckFields value={truck} onChange={(patch) => saveTruck({ ...activeTruck(useStore.getState().settings), ...patch })} />
         </>
       ),
     },

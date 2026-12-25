@@ -18,7 +18,7 @@ print(found[-1])" "$device")"
   xcrun simctl status_bar "$udid" override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3
   xcrun simctl ui "$udid" appearance light
   xcrun simctl install "$udid" "$app"
-  (cd "$dir" && maestro --device "$udid" test "$here/store.yaml" "$here/job.yaml" --format junit --output report.xml --debug-output debug --flatten-debug-output) || status=1
+  (cd "$dir" && maestro --device "$udid" test "$here/store.yaml" "$here/job.yaml" --format junit --output report.xml --debug-output debug --flatten-debug-output) || { status=1; python3 "$here/why.py" "$dir/debug" || true; }
   data="$(xcrun simctl get_app_container "$udid" $id data)"
   cp "$data/Documents/sample-quote.pdf" "$dir/" || { echo "No sample PDF was made"; status=1; }
   xcrun simctl shutdown "$udid" || true

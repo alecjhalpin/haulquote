@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { TRUCK_PRESETS } from '../../core/catalog';
 import { confirm } from '../../lib/dialog';
 import { newId } from '../../lib/id';
+import { useForm } from '../../lib/useForm';
 import { useStore } from '../../store/store';
 import { Button, Field, Page, Section } from '../../ui/kit';
 import { TruckFields, TruckPresets } from '../../ui/TruckForm';
@@ -12,17 +12,17 @@ export default function TruckScreen() {
   const { trucks, activeTruckId } = useStore((s) => s.settings);
   const { saveTruck, removeTruck, selectTruck } = useStore.getState();
   const existing = trucks.find((x) => x.id === id);
-  const [truck, setTruck] = useState(() => existing ?? { ...TRUCK_PRESETS[1]!, id: newId() });
+  const { form: truck, latest, edit } = useForm(() => existing ?? { ...TRUCK_PRESETS[1]!, id: newId() });
   const ok = truck.length > 0 && truck.width > 0 && truck.height > 0 && truck.payloadLbs > 0;
   return (
     <Page>
-      <Field label="Name" value={truck.name} onChangeText={(name) => setTruck({ ...truck, name })} />
-      <TruckFields value={truck} onChange={setTruck} />
+      <Field label="Name" value={truck.name} onChangeText={(name) => edit({ name })} />
+      <TruckFields value={truck} onChange={edit} />
       <Section title="Or start from a common one">
-        <TruckPresets value={truck} onPick={setTruck} />
+        <TruckPresets value={truck} onPick={edit} />
       </Section>
       <Button label="Save truck" disabled={!ok} onPress={() => {
-        saveTruck({ ...truck, name: truck.name.trim() || 'My truck' });
+        saveTruck({ ...latest.current, name: latest.current.name.trim() || 'My truck' });
         router.back();
       }} />
       {existing && existing.id !== activeTruckId ? (

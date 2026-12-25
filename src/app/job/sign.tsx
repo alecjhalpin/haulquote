@@ -6,6 +6,7 @@ import { exactMoney, longDate } from '../../core/format';
 import { jobTotals } from '../../core/jobs';
 import { quoteExpiry } from '../../core/quote';
 import { success } from '../../lib/haptics';
+import { useForm } from '../../lib/useForm';
 import { useStore } from '../../store/store';
 import { Button, Field, T } from '../../ui/kit';
 import { SIGN, useTheme } from '../../ui/theme';
@@ -18,8 +19,8 @@ export default function SignScreen() {
   const job = useStore((s) => s.jobs[id]);
   const business = useStore((s) => s.settings.business);
   const sign = useStore((s) => s.sign);
-  const [name, setName] = useState(job?.customer.name ?? '');
-  const [path, setPath] = useState('');
+  const { form, latest, edit } = useForm(() => ({ name: job?.customer.name ?? '', path: '' }));
+  const { name, path } = form;
   const [width, setWidth] = useState(0);
   const scale = useRef(1);
   scale.current = width ? BOX.w / width : 1;
@@ -32,11 +33,11 @@ export default function SignScreen() {
       onPanResponderGrant: (e) => {
         const p = at(e.nativeEvent.locationX, e.nativeEvent.locationY);
         // The tiny line makes a single tap leave a dot.
-        setPath((d) => `${d}M${p} l0.1 0.1`);
+        edit({ path: `${latest.current.path}M${p} l0.1 0.1` });
       },
       onPanResponderMove: (e) => {
         const p = at(e.nativeEvent.locationX, e.nativeEvent.locationY);
-        setPath((d) => `${d} L${p}`);
+        edit({ path: `${latest.current.path} L${p}` });
       },
     }),
   ).current;
@@ -55,7 +56,7 @@ export default function SignScreen() {
         <T color="#FFFFFF" style={{ fontFamily: 'Overpass_800ExtraBold', fontSize: 40, lineHeight: 46 }}>{exactMoney(total)}</T>
         <T v="small" color="#FFFFFF">Loading, hauling and disposal. Good until {longDate(quoteExpiry(job, business))}.</T>
       </View>
-      <Field label="Name" value={name} onChangeText={setName} autoCapitalize="words" autoComplete="off" />
+      <Field label="Name" value={name} onChangeText={(typed) => edit({ name: typed })} autoCapitalize="words" autoComplete="off" />
       <View style={{ gap: 6 }}>
         <T v="smallStrong">Sign here to accept</T>
         <View
@@ -71,10 +72,10 @@ export default function SignScreen() {
             <Path d={path || 'M0 0'} stroke={t.ink} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         </View>
-        {path ? <Button kind="plain" label="Start over" onPress={() => setPath('')} /> : null}
+        {path ? <Button kind="plain" label="Start over" onPress={() => edit({ path: '' })} /> : null}
       </View>
       <Button label={`Accept ${exactMoney(total)}`} disabled={path.length < 40} onPress={() => {
-        sign(job.id, { path, name: name.trim(), at: Date.now() });
+        sign(job.id, { path: latest.current.path, name: latest.current.name.trim(), at: Date.now() });
         success();
         router.back();
       }} />
